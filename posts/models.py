@@ -10,3 +10,12 @@ class Post(models.Model):
     content = models.TextField()
     category = models.ManyToManyField(Category)
     author = models.ForeignKey(Author, on_delete=models.CASCADE)
+
+    def __str__(self):
+        formated_title = self.title[:10] 
+        if len(self.title) > 10:
+            formated_title += '...'
+
+        categories = ', '.join([category.name for category in self.category.all()])
+
+        return f'{self.id} - {formated_title} - {self.author.name} - { categories if categories else "No Categories" }'
