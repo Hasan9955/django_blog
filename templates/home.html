@@ -1,20 +1,313 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h1>Home Page</h1>
-<p>Welcome to the home page!</p>
 
-<div class="d-flex flex-wrap justify-content-center px-5 pt-5">
-    {% for post in data %}
-    <div class="col-sm-3 p-3">
-        <div class="card h-100">  <!-- Add h-100 here -->
-            <div class="card-body d-flex flex-column">  <!-- Add flex column -->
-                <h5 class="card-title">{{ post.title|truncatewords:10 }}</h5>
-                <p class="card-text flex-grow-1">{{ post.content|linebreaks|truncatewords:20 }}</p>
-                <a href="#" class="btn btn-primary mt-auto">Go somewhere</a>  <!-- Add mt-auto -->
+<style>
+    body {
+        background: #f4f7fb;
+    }
+
+    .hero-section {
+        background: linear-gradient(135deg, #0d6efd, #6610f2);
+        color: white;
+        padding: 70px 20px;
+        text-align: center;
+        border-radius: 0 0 40px 40px;
+        margin-bottom: 50px;
+    }
+
+    .hero-section h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .hero-section p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        margin-bottom: 0;
+    }
+
+    .post-card {
+        border: none;
+        border-radius: 18px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        background: white;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+    }
+
+    .post-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+
+    .card-body {
+        padding: 25px;
+    }
+
+    .post-title {
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 15px;
+    }
+
+    .post-content {
+        color: #6b7280;
+        line-height: 1.7;
+    }
+
+    .author-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 20px;
+        margin-bottom: 20px;
+        padding-top: 15px;
+        border-top: 1px solid #eeeeee;
+    }
+
+    .author-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0d6efd, #6610f2);
+        color: white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: 700;
+        font-size: 18px;
+    }
+
+    .author-name {
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .view-btn {
+        border-radius: 10px;
+        padding: 10px 20px;
+        font-weight: 600;
+        border: none;
+        transition: 0.3s;
+    }
+
+    .view-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .modal-content {
+        border: none;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .modal-header {
+        background: linear-gradient(135deg, #0d6efd, #6610f2);
+        color: white;
+        border: none;
+        padding: 25px;
+    }
+
+    .modal-header .btn-close {
+        filter: brightness(0) invert(1);
+    }
+
+    .modal-body {
+        padding: 30px;
+    }
+
+    .modal-post-content {
+        font-size: 16px;
+        color: #4b5563;
+        line-height: 1.8;
+    }
+
+    .modal-author {
+        background: #f8f9fa;
+        padding: 15px 20px;
+        border-radius: 12px;
+        margin-top: 25px;
+    }
+
+    .empty-posts {
+        text-align: center;
+        padding: 80px 20px;
+        color: #6b7280;
+    }
+</style>
+
+
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <h1>Explore Our Posts</h1>
+        <p>
+            Discover stories, ideas and insights from our community.
+        </p>
+    </div>
+</section>
+
+
+<!-- Posts -->
+<div class="container pb-5">
+
+    <div class="row g-4">
+
+        {% for post in data %}
+
+        <div class="col-lg-4 col-md-6">
+
+            <div class="card post-card h-100">
+
+                <div class="card-body d-flex flex-column">
+
+                    <!-- Title -->
+                    <h4 class="post-title">
+                        {{ post.title|truncatewords:10 }}
+                    </h4>
+
+
+                    <!-- Short Content -->
+                    <div class="post-content flex-grow-1">
+                        {{ post.content|striptags|truncatewords:25 }}
+                    </div>
+
+
+                    <!-- Author -->
+                    <div class="author-info">
+
+                        <div class="author-avatar">
+                            {{ post.author.name|slice:":1"|upper }}
+                        </div>
+
+                        <div>
+                            <small class="text-muted d-block">
+                                Written by
+                            </small>
+
+                            <span class="author-name">
+                                {{ post.author.name }}
+                            </span> <br>
+                            <p class="author-name"> Category:
+
+                                {% for cat in post.category.all %}
+
+                                {{ cat.name }}{% if not forloop.last %},{% endif %}
+
+
+                                {% endfor %}
+
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <!-- View Details Button -->
+                    <button type="button" class="btn btn-primary view-btn w-100" data-bs-toggle="modal"
+                        data-bs-target="#postModal{{ post.id }}">
+                        View Details →
+                    </button>
+
+                </div>
+            </div>
+
+        </div>
+
+
+        <!-- Post Modal -->
+        <div class="modal fade" id="postModal{{ post.id }}" tabindex="-1" aria-labelledby="postModalLabel{{ post.id }}"
+            aria-hidden="true">
+
+            <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+
+                <div class="modal-content">
+
+                    <!-- Modal Header -->
+                    <div class="modal-header">
+
+                        <div>
+                            <small class="opacity-75">
+                                Post Details
+                            </small>
+
+                            <h4 class="modal-title mt-1" id="postModalLabel{{ post.id }}">
+                                {{ post.title }}
+                            </h4>
+                        </div>
+
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+
+                    </div>
+
+
+                    <!-- Modal Body -->
+                    <div class="modal-body">
+
+                        <!-- Full Post Content -->
+                        <div class="modal-post-content">
+                            {{ post.content|linebreaks }}
+                        </div>
+
+
+                        <!-- Author Details -->
+                        <div class="modal-author">
+
+                            <div class="d-flex align-items-center gap-3">
+
+                                <div class="author-avatar">
+                                    {{ post.author.name|slice:":1"|upper }}
+                                </div>
+
+                                <div>
+
+                                    <small class="text-muted d-block">
+                                        Author
+                                    </small>
+
+                                    <strong>
+                                        {{ post.author.name }}
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- Modal Footer -->
+                    <div class="modal-footer border-0 px-4 pb-4">
+
+                        <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">
+                            Close
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+            <div class="empty-posts">
+                <h3>No posts available</h3>
+                <p>There aren't any posts to display yet.</p>
             </div>
         </div>
+
+        {% endfor %}
+
     </div>
-    {% endfor %}
+
 </div>
+
 {% endblock %}
